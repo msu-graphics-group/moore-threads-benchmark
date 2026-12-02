@@ -6,6 +6,7 @@
 #include "Tests/Bandwidth.h"
 #include "Tests/Compute.h"
 #include "Tests/Atomics.h"
+#include "Tests/Latency.h"
 
 
 // Since we need reproducible results, we use the same seed for all random number generators
@@ -318,6 +319,74 @@ void PopulateAtomics(Framework &framework) {
   AddAtomicTest(framework, atomics::sharedAtomicCasTest,  n_iter, n_sub_iter);
 }
 
+// Steps in the shorter timed run
+constexpr size_t LATENCY_STEPS = 16384;
+
+using LatencyTest = std::unique_ptr<IMicrobenchmark<latency::Ilp, latency::Steps>>;
+
+void AddLatencyTest(Framework &framework, LatencyTest (*make_test)(latency::Chains),
+                    size_t n_iter, size_t n_sub_iter) {
+  for (latency::Chains chains : { latency::Chains::Dependent, latency::Chains::Independent }) {
+    std::vector<std::tuple<latency::Ilp, latency::Steps>> configs;
+    for (latency::Ilp ilp : latency::SupportedIlp(chains)) {
+      configs.emplace_back(ilp, LATENCY_STEPS);
+    }
+
+    framework.AddBenchmark(make_test(chains), configs, n_iter, n_sub_iter, Unit::Cycles,
+                           latency::ToCyclesPerStep(), WhoIsBetter::LowerIsBetter);
+  }
+}
+
+template <typename T>
+void AddLatencyArithmeticTests(Framework &framework, size_t n_iter, size_t n_sub_iter) {
+  AddLatencyTest(framework, latency::addTest<T>,  n_iter, n_sub_iter);
+  AddLatencyTest(framework, latency::mulTest<T>,  n_iter, n_sub_iter);
+  AddLatencyTest(framework, latency::maddTest<T>, n_iter, n_sub_iter);
+  AddLatencyTest(framework, latency::divTest<T>,  n_iter, n_sub_iter);
+  if constexpr (std::is_same_v<T, double> || std::is_same_v<T, float>) {
+    AddLatencyTest(framework, latency::sqrtTest<T>, n_iter, n_sub_iter);
+  }
+}
+
+template <typename T>
+void AddLatencyMathTests(Framework &framework, size_t n_iter, size_t n_sub_iter) {
+  if (!latency::IsMathSupported<T>()) {
+    return;
+  }
+
+  AddLatencyTest(framework, latency::sinTest<T>, n_iter, n_sub_iter);
+  AddLatencyTest(framework, latency::cosTest<T>, n_iter, n_sub_iter);
+  AddLatencyTest(framework, latency::expTest<T>, n_iter, n_sub_iter);
+  AddLatencyTest(framework, latency::logTest<T>, n_iter, n_sub_iter);
+}
+
+void PopulateLatency(Framework &framework) {
+  framework.SetTag("Latency");
+
+  size_t n_iter = DEFAULT_NUBER_OF_ITERATIONS;
+
+  // Each arithmetic or math sample already covers thousands of steps
+  size_t n_sub_iter = 1;
+
+  std::function<double(double)> as_measured = [](double value) { return value; };
+  framework.AddBenchmark(latency::clockRateTest(), n_iter, n_sub_iter, Unit::Hz, as_measured);
+  framework.AddBenchmark(latency::clockOverheadTest(), n_iter, n_sub_iter, Unit::Cycles, as_measured);
+
+  AddLatencyArithmeticTests<double>(framework, n_iter, n_sub_iter);
+  AddLatencyMathTests<double>(framework, n_iter, n_sub_iter);
+
+  AddLatencyArithmeticTests<float>(framework, n_iter, n_sub_iter);
+  AddLatencyMathTests<float>(framework, n_iter, n_sub_iter);
+
+  if (IsFp16Supported()) {
+    AddLatencyArithmeticTests<latency::half_t>(framework, n_iter, n_sub_iter);
+    AddLatencyMathTests<latency::half_t>(framework, n_iter, n_sub_iter);
+  }
+
+  AddLatencyArithmeticTests<int32_t>(framework, n_iter, n_sub_iter);
+  AddLatencyArithmeticTests<uint32_t>(framework, n_iter, n_sub_iter);
+}
+
 
 int main() {
   try {
@@ -330,6 +399,7 @@ int main() {
     PopulateBandwidth(framework);
     PopulateCompute(framework);
     PopulateAtomics(framework);
+    PopulateLatency(framework);
     framework.Run();
     std::cout << std::endl;
 
