@@ -1,0 +1,121 @@
+MTT S70
+   API
+      Driver version:                   40201
+      Runtime version:                  40200
+
+   Device
+      Compute Capability:               2.1
+      multiProcessorCount:              28
+      clockRate:                        1.6 GHz
+      integrated:                       no
+      concurrentKernels:                yes
+
+   Multiprocessor
+      warpSize:                         128
+      singleToDoublePrecisionPerfRatio: 0
+      regsPerMultiprocessor:            131072
+      maxBlocksPerMultiProcessor:       1024
+      sharedMemPerMultiprocessor:       28 KB
+      maxThreadsPerMultiProcessor:      6144
+      maxSharedMemoryPerMultiProcessor: 28 KB
+
+   Global memory
+      totalGlobalMem:                   6.9 GB
+      memoryClockRate:                  7 GHz
+      memoryBusWidth:                   256
+      ECCEnabled:                       no
+      managedMemory:                    yes
+      unifiedAddressing:                yes
+      pageableMemoryAccess:             no
+
+   Grid
+      maxGridSize:                      2147483647 x 2147483647 x 2147483647
+      sharedMemPerBlock:                28 KB
+      regsPerBlock:                     131072
+      maxThreadsPerBlock:               1024
+
+   Caches
+      totalConstMem:                    8 KB
+      l2CacheSize:                      0 Bytes
+      persistingL2CacheMaxSize:         -nan%
+      localL1CacheSupported:            yes
+      globalL1CacheSupported:           no
+
+   Performance
+      SIMT (fp16):                      0 Flops
+      SIMT (fp32):                      11.5 TFlops
+      SIMT (fp64):                      89.6 GFlops
+      Tensor (fp16):                    45.9 TFlops
+      Tensor (fp32):                    0 Flops
+      Tensor (fp64):                    0 Flops
+      Bandwidth:                        448 GB/s
+
+
+### Compute ###
+
+   compute::add<fp64>(): 89 GFlops   
+   compute::mul<fp64>(): 89 GFlops   
+   compute::madd<fp64>(): 89.1 GFlops   
+   compute::sin<fp32>(): 119.2 GAct/s   
+   compute::cos<fp32>(): 119.1 GAct/s   
+   compute::exp<fp32>(): 270.5 GAct/s   
+   compute::log<fp32>(): 354.2 GAct/s   
+   compute::add<fp32>(): 4.4 TFlops   
+   compute::mul<fp32>(): 4.4 TFlops   
+   compute::madd<fp32>(): 8.8 TFlops   
+   compute::add<fp16>(): 4.3 TFlops   
+   compute::mul<fp16>(): 4.3 TFlops   
+   compute::madd<fp16>(): 8.7 TFlops   
+   compute::add<fp16x2>(): 4.2 TFlops   
+   compute::mul<fp16x2>(): 4.2 TFlops   
+   compute::madd<fp16x2>(): 8.4 TFlops   
+   compute::add<int32>(): 1.2 TIntOps   
+   compute::mul<int32>(): 1.2 TIntOps   
+   compute::madd<int32>(): 1.8 TIntOps   
+   compute::add<uint32>(): 1.2 TIntOps   
+   compute::mul<uint32>(): 1.2 TIntOps   
+   compute::madd<uint32>(): 1.8 TIntOps   
+
+### Bandwidth ###
+
+   bandwidth::cudaMemcpyHostToDevice(): 19.1 GB/s   
+   bandwidth::cudaMemcpyDeviceToHost(): 23.4 GB/s   
+   bandwidth::cudaMemcpyDeviceToDevice(): 171.8 GB/s   
+   bandwidth::cudaMemcpyPinnedHostToDevice(): 23.7 GB/s   
+   bandwidth::cudaMemcpyPinnedDeviceToHost(): 26.1 GB/s   
+   bandwidth::cudaMemcpyManagedToDevice(): 23.7 GB/s   
+   bandwidth::cudaMemcpyDeviceToManaged(): 26.1 GB/s   
+   bandwidth::sharedMemoryRead(): 1.1 TB/s   
+   bandwidth::sharedMemoryWrite(): 952.7 GB/s   
+   bandwidth::constantMemoryRead(): error   
+
+### Atomics ###
+
+   atomics::atomicAdd<uint32>()::global: 1.5 GAct/s   
+   atomics::atomicAdd<uint32>()::shared: 29.7 GAct/s - 145.6 GAct/s   
+   atomics::atomicExch<uint32>()::global: 1.5 GAct/s - 21.4 GAct/s   
+   atomics::atomicExch<uint32>()::shared: 29.7 GAct/s - 145.6 GAct/s   
+   atomics::atomicCAS<uint32>()::global: 1.5 GAct/s - 7.9 GAct/s   
+   atomics::atomicCAS<uint32>()::shared: 29.7 GAct/s - 143 GAct/s   
+
+### Overheads ###
+
+   overheads::cudaEventCreate(): 569.3 ns   
+   overheads::cudaEventRecord(): 17.2 us   
+   overheads::cudaEventDestroy(): 534.6 ns   
+   overheads::cudaMalloc(): 8 us - 167.3 us   
+   overheads::cudaMallocManaged(): 10.5 us - 19.3 ms   
+   overheads::cudaFree(): 20.2 us - 50.6 us   
+   overheads::cudaHostAlloc(): 8 us - 19.3 ms   
+   overheads::cudaFreeHost(): 20.7 us - 2.3 ms   
+   overheads::cudaMemset(): 4.4 us - 21.9 us   
+   overheads::cudaMemcpy()::host->device: 18.9 us - 106.5 us   
+   overheads::cudaMemcpy()::device->host: 19.7 us - 125.3 us   
+   overheads::cudaMemcpy()::device->device: 38.2 us - 76.3 us   
+   overheads::cudaMemcpy()::pinned::host->device: 125.3 us - 417 us   
+   overheads::cudaMemcpy()::pinned::device->host: 125.1 us - 424.3 us   
+   overheads::cudaMemcpyAsync()::host->device: 105.9 us - 355.1 us   
+   overheads::cudaMemcpyAsync()::device->host: 105.2 us - 282.2 us   
+   overheads::cudaDeviceSynchronize(): 7.4 us   
+   overheads::cudaDeviceReset(): 371.3 us   
+

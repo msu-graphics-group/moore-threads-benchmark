@@ -1,0 +1,121 @@
+NVIDIA GeForce RTX 2080 Ti
+   API
+      Driver version:                   13000
+      Runtime version:                  13000
+
+   Device
+      Compute Capability:               7.5
+      multiProcessorCount:              68
+      clockRate:                        1.5 GHz
+      integrated:                       no
+      concurrentKernels:                yes
+
+   Multiprocessor
+      warpSize:                         32
+      singleToDoublePrecisionPerfRatio: 32
+      regsPerMultiprocessor:            65536
+      maxBlocksPerMultiProcessor:       16
+      sharedMemPerMultiprocessor:       64 KB
+      maxThreadsPerMultiProcessor:      1024
+      maxSharedMemoryPerMultiProcessor: 64 KB
+
+   Global memory
+      totalGlobalMem:                   10.6 GB
+      memoryClockRate:                  7 GHz
+      memoryBusWidth:                   352
+      ECCEnabled:                       no
+      managedMemory:                    yes
+      unifiedAddressing:                yes
+      pageableMemoryAccess:             no
+
+   Grid
+      maxGridSize:                      2147483647 x 65535 x 65535
+      sharedMemPerBlock:                48 KB
+      regsPerBlock:                     65536
+      maxThreadsPerBlock:               1024
+
+   Caches
+      totalConstMem:                    64 KB
+      l2CacheSize:                      5.5 MB
+      persistingL2CacheMaxSize:         0.0%
+      localL1CacheSupported:            yes
+      globalL1CacheSupported:           yes
+
+   Performance
+      SIMT (fp16):                      26.9 TFlops
+      SIMT (fp32):                      13.4 TFlops
+      SIMT (fp64):                      420.2 GFlops
+      Tensor (fp16):                    107.6 TFlops
+      Tensor (fp32):                    0 Flops
+      Tensor (fp64):                    0 Flops
+      Bandwidth:                        616 GB/s
+
+
+### Compute ###
+
+   compute::add<fp64>(): 209.5 GFlops   
+   compute::mul<fp64>(): 209.5 GFlops   
+   compute::madd<fp64>(): 419 GFlops   
+   compute::sin<fp32>(): 2 TAct/s   
+   compute::cos<fp32>(): 2 TAct/s   
+   compute::exp<fp32>(): 1.9 TAct/s   
+   compute::log<fp32>(): 1.8 TAct/s   
+   compute::add<fp32>(): 7.9 TFlops   
+   compute::mul<fp32>(): 7.9 TFlops   
+   compute::madd<fp32>(): 15.7 TFlops   
+   compute::add<fp16>(): 13.6 TFlops   
+   compute::mul<fp16>(): 13.7 TFlops   
+   compute::madd<fp16>(): 26.3 TFlops   
+   compute::add<fp16x2>(): 15.7 TFlops   
+   compute::mul<fp16x2>(): 15.7 TFlops   
+   compute::madd<fp16x2>(): 31.4 TFlops   
+   compute::add<int32>(): 7.6 TIntOps   
+   compute::mul<int32>(): 14.1 TIntOps   
+   compute::madd<int32>(): 20.8 TIntOps   
+   compute::add<uint32>(): 7.6 TIntOps   
+   compute::mul<uint32>(): 14.2 TIntOps   
+   compute::madd<uint32>(): 20.6 TIntOps   
+
+### Bandwidth ###
+
+   bandwidth::cudaMemcpyHostToDevice(): 12 GB/s   
+   bandwidth::cudaMemcpyDeviceToHost(): 13 GB/s   
+   bandwidth::cudaMemcpyDeviceToDevice(): 268 GB/s   
+   bandwidth::cudaMemcpyPinnedHostToDevice(): 13.1 GB/s   
+   bandwidth::cudaMemcpyPinnedDeviceToHost(): 13.2 GB/s   
+   bandwidth::cudaMemcpyManagedToDevice(): 12 GB/s   
+   bandwidth::cudaMemcpyDeviceToManaged(): 12.9 GB/s   
+   bandwidth::sharedMemoryRead(): 7.6 TB/s   
+   bandwidth::sharedMemoryWrite(): 7.7 TB/s   
+   bandwidth::constantMemoryRead(): 7.9 TB/s   
+
+### Atomics ###
+
+   atomics::atomicAdd<uint32>()::global: 25.6 GAct/s - 247.7 GAct/s   
+   atomics::atomicAdd<uint32>()::shared: 61.2 GAct/s - 1.9 TAct/s   
+   atomics::atomicExch<uint32>()::global: 25.4 GAct/s - 249.9 GAct/s   
+   atomics::atomicExch<uint32>()::shared: 61.2 GAct/s - 2 TAct/s   
+   atomics::atomicCAS<uint32>()::global: 25.6 GAct/s - 120.5 GAct/s   
+   atomics::atomicCAS<uint32>()::shared: 30.3 GAct/s - 976.8 GAct/s   
+
+### Overheads ###
+
+   overheads::cudaEventCreate(): 139.1 ns   
+   overheads::cudaEventRecord(): 1.4 us   
+   overheads::cudaEventDestroy(): 95.9 ns   
+   overheads::cudaMalloc(): 5.9 us - 516.9 us   
+   overheads::cudaMallocManaged(): 1.9 us - 5.8 us   
+   overheads::cudaFree(): 254.5 us - 1.3 ms   
+   overheads::cudaHostAlloc(): 238.2 us - 43.4 ms   
+   overheads::cudaFreeHost(): 33.9 us - 13.8 ms   
+   overheads::cudaMemset(): 949.3 ns - 1.9 us   
+   overheads::cudaMemcpy()::host->device: 3.5 us - 6.4 us   
+   overheads::cudaMemcpy()::device->host: 4.3 us - 6.4 us   
+   overheads::cudaMemcpy()::device->device: 2.5 us - 4.5 us   
+   overheads::cudaMemcpy()::pinned::host->device: 6.8 us - 357.1 us   
+   overheads::cudaMemcpy()::pinned::device->host: 6.2 us - 13.8 us   
+   overheads::cudaMemcpyAsync()::host->device: 3.8 us - 9.2 us   
+   overheads::cudaMemcpyAsync()::device->host: 3.5 us - 10.2 us   
+   overheads::cudaDeviceSynchronize(): 600.7 ns   
+   overheads::cudaDeviceReset(): 60.3 ms   
+
