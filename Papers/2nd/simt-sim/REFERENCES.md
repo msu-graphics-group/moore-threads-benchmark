@@ -15,6 +15,7 @@ To download or refresh the PDFs: `./References/download.sh` (use `--force` to re
 5. **2021_Villa.pdf** — the argument for speed and fidelity-on-demand.
 6. **2018_Jia.pdf** — how to calibrate the YAML with microbenchmarks.
 7. **2010_Collange.pdf**, **2014_Malhotra.pdf**, **2026_Yu.pdf** — alternative frontends, simpler simulators, and the modern roadmap.
+8. **Perf-IR** (link-only, below) — prior art for a portable GPU performance IR.
 
 ## Index
 
@@ -30,6 +31,7 @@ To download or refresh the PDFs: `./References/download.sh` (use `--force` to re
 | `2020_Khairy.pdf` | Accel-Sim: An Extensible Simulation Framework for Validated GPU Modeling | ISCA 2020 | Validated frontend/model/validation architecture |
 | `2021_Villa.pdf` | Need for Speed: Experiences Building a Trustworthy System-Level GPU Simulator | HPCA 2021 | Speed-versus-fidelity design philosophy |
 | `2026_Yu.pdf` | FlashGPU-sim: Enabling GPU Modeling for Modern Architectures and AI Workloads | MICRO 2026 | Modern frontend and feature roadmap |
+| — (link only) | Perf-IR: A Portable Intermediate Representation for Cross-Platform GPU Performance Prediction | MICRO 2026 | Portable performance-IR prior art; analytical, not a timing trace |
 
 ## Paper notes
 
@@ -173,8 +175,23 @@ Source: https://d1qx31qr3h6wln.cloudfront.net/publications/HPCA_2021_NVArchSim.p
 
 Source: https://arxiv.org/abs/2609.15311
 
+### Perf-IR — portable performance IR (MICRO 2026, link only)
+
+**Paper.** Jiyu Luo, Ruike Liu, Jingwei Sun, Guangzhong Sun. "Perf-IR: A Portable Intermediate Representation for Cross-Platform GPU Performance Prediction." MICRO 2026, pp. 1054–1068.
+
+**Abstract/highlight.** Perf-IR decouples a GPU kernel's intrinsic behavior from the target hardware. A kernel is represented as a coefficient vector over a small set of hardware-agnostic computation and memory primitives; each hardware platform is characterized once by profiling those primitives. Prediction is then a dot product between the kernel signature and the hardware performance vector. The paper reports average error around 10% across distinct GPU architectures and extends the kernel-level model to applications with a DAG-based framework.
+
+**For SIMT-Sim.**
+- Closest existing work in spirit: a portable performance IR that separates kernel behavior from machine characteristics.
+- Perf-IR is an analytical performance signature, not an executable per-thread IR and not a dynamic warp trace.
+- Its primitive decomposition is useful as a cross-check on whether SIMT-IR's op classes are too low-level or too vendor-specific.
+- SIMT-Sim still needs the instruction-level trace for cache, coalescing, occupancy, and stall estimates.
+
+**Source:** https://xuanway.github.io/paperhub/MICRO/2026/Session-3B/perf-ir-a-portable-intermediate-representation-for-cross-platform-gpu-performance-prediction/ (no public PDF or artifact was found; this is a link-only entry).
+
 ## What is not in this folder
 
+- **Perf-IR has no public PDF in the folder.** It is included as a link-only entry above.
 - **The Multi2Sim Kepler paper PDF is paywalled.** The ISPASS 2017 slide deck is included as `2017_Gong.pdf`; it contains the architectural and evaluation details needed for SIMT-Sim.
 - **No tensor-core or TMA modeling papers are included.** They are outside the one-SM SIMT scope; FlashGPU-sim is the pointer to that literature.
 

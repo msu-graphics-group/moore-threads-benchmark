@@ -1,0 +1,71 @@
+# Prepared by `Hermes/DeepSeek-v4.1-Flash`
+# SIMT-IR v1: block-wide sum reduction, one block of 256 threads.
+# Assumes one input element per thread (N == block_threads == 256).
+
+version 1
+kernel reduce_sum
+param %x : ptr<global, f32>
+param %out : ptr<global, f32>
+launch block_threads=256 grid_blocks=1 registers_per_thread=16 shared_bytes_per_block=32
+shared %smem : f32[8]
+
+entry:
+  %tid = tid.x : i32
+  %ntid = ntid.x : i32
+  %lane = laneid : i32
+  %wid = warpid : i32
+  %ws = warpsize : i32
+  %p = gep %x, %tid : ptr<global, f32>
+  %v = ld.global f32 %p
+  %delta0 = shr %ws, 1 : i32
+  br label %warp_loop
+
+warp_loop:
+  %delta = phi i32 [ %delta0, %entry ], [ %delta1, %warp_step ]
+  %acc = phi f32 [ %v, %entry ], [ %acc1, %warp_step ]
+  %go = icmp.gt %delta, 0 : i32
+  cbr %go, label %warp_step, label %warp_done
+
+warp_step:
+  %other = shfl.down f32 %acc, %delta, %ws
+  %acc1 = add %acc, %other : f32
+  %delta1 = shr %delta, 1 : i32
+  br label %warp_loop
+
+warp_done:
+  %lane0 = icmp.eq %lane, 0 : i32
+  cbr %lane0, label %store_shared, label %after_store
+
+store_shared:
+  %sp = gep %smem, %wid : ptr<shared, f32>
+  st.shared f32 %sp, %acc
+  br label %after_store
+
+after_store:
+  bar.sync
+  %tid0 = icmp.eq %tid, 0 : i32
+  cbr %tid0, label %final, label %exit
+
+final:
+  %nwarps = div %ntid, %ws : i32
+  br label %final_loop
+
+final_loop:
+  %j = phi i32 [ 0, %final ], [ %j1, %final_body ]
+  %sum = phi f32 [ 0.0, %final ], [ %sum1, %final_body ]
+  %more = icmp.lt %j, %nwarps : i32
+  cbr %more, label %final_body, label %final_store
+
+final_body:
+  %q = gep %smem, %j : ptr<shared, f32>
+  %sv = ld.shared f32 %q
+  %sum1 = add %sum, %sv : f32
+  %j1 = add %j, 1 : i32
+  br label %final_loop
+
+final_store:
+  st.global f32 %out, %sum
+  br label %exit
+
+exit:
+  ret

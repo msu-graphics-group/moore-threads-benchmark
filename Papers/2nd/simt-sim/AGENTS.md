@@ -43,7 +43,9 @@ PTX ------------------> common warp IR ----> timing core ----> statistics
 
 ### Common IR
 
-The IR is semantic, not NVIDIA-opcode-specific. One record per dynamic warp instruction:
+See `IR.md` for the formal version 1 grammar and `IRs/reduction.simt-sim` for a worked example. `SIMT-IR` is static and per-thread; the interpreter executes it for a launch and machine profile to produce the dynamic warp trace consumed by the timing core.
+
+The IR is semantic, not NVIDIA-opcode-specific. One record per dynamic warp instruction in the trace:
 
 ```
 warp_id, pc, op_class, dst_regs[], src_regs[],
@@ -175,7 +177,7 @@ See `REFERENCES.md` for abstracts and per-paper notes.
 
 ## Current state
 
-`References/`, `REFERENCES.md`, `CONFIG.md`, and `Configs/` exist. There is no simulator code yet. The next concrete artifact is the trace/IR format and the first test programs, starting with the reduction phase model, using the schema in `CONFIG.md`.
+`References/`, `REFERENCES.md`, `CONFIG.md`, `IR.md`, `IRs/`, `Configs/`, `Runtime/simt_runtime.h`, and `SIMTIFY.md` exist. There is no simulator implementation yet. The next concrete artifact is the `SIMT-IR` interpreter and the first test programs, starting with `IRs/reduction.simt-sim`.
 
 ## Open questions
 

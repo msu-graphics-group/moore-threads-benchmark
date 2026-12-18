@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Prepared by `Hermes/DeepSeek-v4.1-Flash`
 # Download the papers listed in REFERENCES.md into this directory.
 # Usage: ./download.sh [--force]
 # Without --force, valid existing PDFs are skipped.
@@ -70,7 +71,7 @@ with open(part, "wb") as f:
             url,
             headers={
                 "Range": f"bytes={start}-{end}",
-                "User-Agent": "Mozilla/5.0 (SIMT-SIM reference downloader)",
+                "User-Agent": "Mozilla/5.0 (SIMT-Sim reference downloader)",
             },
         )
         last_err = None
