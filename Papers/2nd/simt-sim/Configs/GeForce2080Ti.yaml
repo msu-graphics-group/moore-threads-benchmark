@@ -1,0 +1,74 @@
+# Prepared by `Hermes/DeepSeek-v4.1-Flash`
+# GeForce RTX 2080 Ti (TU102, Turing, compute capability 7.5).
+# Structural values are from NVIDIA's Turing documentation; timing starting
+# points are from the GPGPU-Sim/Accel-Sim SM75 RTX 2080 Ti model
+# (upc-arco/modern-gpu-simulator-micro-2025). Treat latencies as model
+# starting points, not as measured values for this card.
+
+schema_version: 1
+name: GeForce2080Ti
+clock_hz: 1350000000            # 1350 MHz base; nominal boost is ~1545 MHz
+                                # measure the sustained clock under load
+
+compute_unit:
+  warp_size: 32
+  schedulers: 4
+  issue_width: 1
+  max_warps_per_cu: 32          # 1024 resident threads per SM
+  max_threads_per_block: 1024
+  registers_per_cu: 65536        # 64K 32-bit registers per SM
+
+shared_memory:
+  # Turing has 96 KB unified L1/shared. This profile uses the 64 KB shared +
+  # 32 KB L1 carveout. For the 32 KB shared + 64 KB L1 carveout, change
+  # shared_memory.size_bytes to 32768 and L1.size_bytes to 65536.
+  size_bytes: 65536
+  banks: 32
+  bank_width_bytes: 4
+  latency_cycles: 30
+
+caches:
+  - name: L1
+    size_bytes: 32768           # 32 KB L1 in the 64 KB shared carveout
+    line_bytes: 128
+    associativity: 64           # 4 sets x 64 ways = 32 KB
+    latency_cycles: 32
+  - name: L2
+    size_bytes: 5767168         # 5.5 MiB
+    line_bytes: 128
+    associativity: 16
+    latency_cycles: 182
+  - name: CONST
+    size_bytes: 8192
+    line_bytes: 64
+    associativity: 8
+    latency_cycles: 11
+
+cache_paths:
+  global:
+    default: [L1, L2]           # plain ld.global
+    ca: [L1, L2]
+    cg: [L2]
+    cs: [L2]
+    nc: [L1, L2]                # __ldg / ld.global.nc uses unified L1 on Turing
+  local: [L1, L2]
+  shared: [SHARED]
+  constant: [CONST]
+
+memory:
+  global_latency_cycles: 175
+  bandwidth_gbps: 616.0         # 11 GB GDDR6, 352-bit
+  transaction_bytes: 32
+  max_outstanding_per_warp: 32  # starting value; calibrate against the card
+  max_outstanding_per_cu: 1024
+
+ops:
+  FP32_FMA: {latency_cycles: 4, initiation_cycles: 2}
+  FP32_ADD: {latency_cycles: 4, initiation_cycles: 2}
+  INT_ADD:  {latency_cycles: 4, initiation_cycles: 2}
+  INT_MUL:  {latency_cycles: 4, initiation_cycles: 2}
+  SFU:      {latency_cycles: 100, initiation_cycles: 8}
+  DP_FMA:   {latency_cycles: 8, initiation_cycles: 4}
+  SHFL:     {latency_cycles: 32, initiation_cycles: 4}
+  BAR:      {latency_cycles: 53}
+  BRANCH:   {latency_cycles: 2, initiation_cycles: 1}

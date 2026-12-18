@@ -1,0 +1,80 @@
+# Prepared by `Hermes/DeepSeek-v4.1-Flash`
+# GeForce GTX 780 Ti (GK110B, Kepler, compute capability 3.5).
+# Structural values are from GTX 780 Ti specifications. Kepler SM timing and
+# cache starting points are from the GPGPU-Sim SM3_KEPLER_TITAN configuration,
+# which models the same GK110 SM architecture. Treat latencies as starting
+# points, not as measured values for this card.
+
+schema_version: 1
+name: GeForce780Ti
+clock_hz: 875000000            # 875 MHz base; nominal boost is ~928 MHz
+                                # measure the sustained clock under load
+
+compute_unit:
+  warp_size: 32
+  schedulers: 4
+  issue_width: 2                # Kepler schedulers can dual-issue
+  max_warps_per_cu: 64          # 2048 resident threads per SM
+  max_threads_per_block: 1024
+  registers_per_cu: 65536
+
+shared_memory:
+  # Kepler has 64 KB of shared/L1 storage, configured as 48 KB shared + 16 KB L1
+  # in the default configuration. The separate read-only/texture cache is 48 KB.
+  size_bytes: 49152
+  banks: 32
+  bank_width_bytes: 4
+  latency_cycles: 24
+
+caches:
+  - name: L1
+    size_bytes: 16384           # 16 KB L1 in the default 48 KB shared carveout
+    line_bytes: 128
+    associativity: 32           # 4 sets x 32 ways = 16 KB
+    latency_cycles: 82
+  - name: TEX
+    size_bytes: 49152           # 48 KB read-only/texture cache
+    line_bytes: 128
+    associativity: 24           # 16 sets x 24 ways = 48 KB
+    latency_cycles: 82          # starting assumption; measure if __ldg matters
+  - name: L2
+    size_bytes: 1572864         # 1.5 MiB
+    line_bytes: 128
+    associativity: 16
+    latency_cycles: 120
+  - name: CONST
+    size_bytes: 8192            # 8 KB per-SM constant cache (model value)
+    line_bytes: 64
+    associativity: 2
+    latency_cycles: 16          # uniform/broadcast hit; non-uniform is slower
+
+cache_paths:
+  # Kepler default: plain global loads bypass L1 and go to L2. __ldg()/nc uses
+  # the read-only cache. Local memory is served by L1.
+  global:
+    default: [L2]
+    ca: [L2]
+    cg: [L2]
+    cs: [L2]
+    nc: [TEX, L2]
+  local: [L1, L2]
+  shared: [SHARED]
+  constant: [CONST]
+
+memory:
+  global_latency_cycles: 100
+  bandwidth_gbps: 336.0         # 3 GB GDDR5, 384-bit, 7 Gbps
+  transaction_bytes: 32
+  max_outstanding_per_warp: 16  # starting value; calibrate against the card
+  max_outstanding_per_cu: 256
+
+ops:
+  FP32_FMA: {latency_cycles: 4, initiation_cycles: 1}
+  FP32_ADD: {latency_cycles: 4, initiation_cycles: 1}
+  INT_ADD:  {latency_cycles: 4, initiation_cycles: 1}
+  INT_MUL:  {latency_cycles: 4, initiation_cycles: 1}
+  SFU:      {latency_cycles: 200, initiation_cycles: 2}
+  DP_FMA:   {latency_cycles: 8, initiation_cycles: 2}
+  SHFL:     {latency_cycles: 32, initiation_cycles: 4}
+  BAR:      {latency_cycles: 53}
+  BRANCH:   {latency_cycles: 2, initiation_cycles: 1}

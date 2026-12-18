@@ -2,7 +2,9 @@
 
 # References for SIMT-Sim
 
-The `References/` folder collects the papers that most directly inform a small, parameterized SIMT timing simulator for CUDA, HIP and MUSA: a common warp-level IR, a YAML machine description, one compute unit, and cycle/latency/cache/occupancy statistics.
+The `References/` folder collects the papers that most directly inform a small, parameterized SIMT timing simulator for CUDA: a common warp-level IR, a YAML machine description, one compute unit, and cycle/latency/cache/occupancy statistics. Other architectures are future extensions.
+
+To download or refresh the PDFs: `./References/download.sh` (use `--force` to re-download existing files).
 
 ## Reading order
 
@@ -39,8 +41,8 @@ The `References/` folder collects the papers that most directly inform a small, 
 
 **For SIMT-Sim.**
 - Use it as a checklist of effects a “complete” simulator eventually models: warp scheduling, scoreboards, coalescing, cache hierarchy, memory queues.
-- Its PTX frontend is the conceptual ancestor of a common IR, but the implementation is NVIDIA-specific and not a MUSA backend.
-- Do not fork it for MTT. Use it only for the NVIDIA side or as a cross-check.
+- Its PTX frontend is the conceptual ancestor of a common IR, but the implementation is NVIDIA-specific and not a generic frontend.
+- Do not fork it. Use it only for the NVIDIA side or as a cross-check.
 - The paper's “fewer threads can be faster” result is a warning against assuming occupancy is always good.
 
 Source: https://people.ece.ubc.ca/aamodt/publications/papers/gpgpusim.ispass09.pdf
@@ -52,10 +54,10 @@ Source: https://people.ece.ubc.ca/aamodt/publications/papers/gpgpusim.ispass09.p
 **Abstract/highlight.** The paper estimates execution time from memory warp parallelism (MWP) and thread-level parallelism. It computes the number of parallel memory requests from the number of running threads and available memory bandwidth, then estimates memory-request cost and overall execution time. The model reports 5.4% geometric-mean absolute error on microbenchmarks and 13.3% on CUDA applications.
 
 **For SIMT-Sim.**
-- The best starting point for a reduction phase model: estimate outstanding requests per MP, memory service time, and issue time before writing a cycle loop.
+- The best starting point for a reduction phase model: estimate outstanding requests per SM, memory service time, and issue time before writing a cycle loop.
 - Its machine-parameterized structure matches the YAML approach: bandwidth, latency, threads, and request concurrency are explicit inputs.
 - It does not model detailed cache behavior or per-instruction scheduling, so it is phase 1, not the final simulator.
-- The “memory warp parallelism” idea maps directly to a cap on outstanding memory requests per warp/MP in SIMT-Sim.
+- The “memory warp parallelism” idea maps directly to a cap on outstanding memory requests per warp/SM in SIMT-Sim.
 
 Source: https://faculty.cc.gatech.edu/~hyesoon/hong_isca09.pdf
 
@@ -68,7 +70,7 @@ Source: https://faculty.cc.gatech.edu/~hyesoon/hong_isca09.pdf
 **For SIMT-Sim.**
 - Shows that functional execution and timing can be cleanly separated: Barra produces the execution, SIMT-Sim would consume the trace and add timing.
 - Its CUDA executable loader and per-thread interpretation are useful design references for a frontend.
-- It is Tesla-era and NVIDIA-specific; do not use it for MUSA.
+- It is Tesla-era and NVIDIA-specific; useful only as a CUDA-side reference.
 - The absence of a timing model is the gap SIMT-Sim fills.
 
 Source: https://hal.science/hal-00359342
@@ -96,10 +98,10 @@ Source: https://hsienhsinlee.github.io/MARS/pub/micro14.pdf
 **For SIMT-Sim.**
 - Demonstrates that a simple trace generator plus a timing model can be fast and accurate enough for architecture exploration.
 - Its partitioning/scheduling ideas are relevant only if SIMT-Sim later simulates many blocks in parallel.
-- The model is NVIDIA 32-thread-warp oriented; MUSA's 128-thread warps require a different configuration and warp model.
+- The model is NVIDIA 32-thread-warp oriented; other warp widths require a different configuration and warp model.
 - Good example of keeping the timing core separate from the CUDA/PTX frontend.
 
-Source: https://cse.iitd.ac.in/~srsarangi/files/papers/gputejas.pdf
+Source: https://srsarangi.github.io/files/papers/gputejas.pdf
 
 ### 2017_Gong.pdf — Multi2Sim Kepler
 
@@ -110,8 +112,8 @@ Source: https://cse.iitd.ac.in/~srsarangi/files/papers/gputejas.pdf
 **For SIMT-Sim.**
 - The clearest three-stage architecture: frontend/disassembler, functional execution, timing model.
 - Its timing model is the closest structural match to SIMT-Sim: per-SM resources, warp pools, per-pipeline timing, cache/occupancy stats.
-- The PTX-versus-SASS argument supports using an ISA-level trace when accuracy matters; for MUSA, the analogous input is mcc LLVM IR or MTGPU assembly.
-- Kepler-era and 32-thread-warp oriented; not a MUSA solution.
+- The PTX-versus-SASS argument supports using an ISA-level trace when accuracy matters.
+- Kepler-era and 32-thread-warp oriented.
 
 Source: https://ispass.org/ispass2017/slides/gong_multi2sim.pdf
 
@@ -122,9 +124,9 @@ Source: https://ispass.org/ispass2017/slides/gong_multi2sim.pdf
 **Abstract/highlight.** A 66-page technical report that reverse-engineers Volta using microbenchmarks and instruction-set disassembly. It covers instruction encoding and control information, the scheduler, the memory hierarchy (L1, L2, instruction caches, constant memory, register banks, shared memory, global memory, TLBs), and a dedicated chapter on instruction latency and throughput, including atomics, tensor cores, and floating-point performance.
 
 **For SIMT-Sim.**
-- The best template for the MTT S80 calibration suite: same categories, different numbers.
+- The best template for a target-GPU calibration suite: same categories, different numbers.
 - Section 4 is exactly the kind of latency/throughput table SIMT-Sim needs in YAML.
-- Use the methodology, not the Volta values; they do not transfer to MTT.
+- Use the methodology, not the Volta values; they do not transfer to another GPU.
 - The cache/TLB/scheduler sections suggest which YAML fields to expose even if the first model only uses a subset.
 
 Source: https://arxiv.org/abs/1804.06826
@@ -137,9 +139,9 @@ Source: https://arxiv.org/abs/1804.06826
 
 **For SIMT-Sim.**
 - Strong evidence for the “frontend + flexible timing model + validation” architecture.
-- Its tracer/frontend separation is the same pattern SIMT-Sim needs for PTX, MUSA IR, and AMD ISA.
+- Its tracer/frontend separation is the same pattern SIMT-Sim needs for PTX and later frontends.
 - The tuner/correlation methodology is a model for calibrating YAML against hardware.
-- NVIDIA-specific and SASS-driven; do not fork it for MUSA.
+- NVIDIA-specific and SASS-driven; do not fork it.
 
 Source: https://people.ece.ubc.ca/aamodt/publications/papers/accelsim.isca2020.pdf
 
@@ -153,7 +155,7 @@ Source: https://people.ece.ubc.ca/aamodt/publications/papers/accelsim.isca2020.p
 - The strongest justification for the “simple enough” philosophy: model the bottleneck, not every transistor.
 - Suggests a staged fidelity plan: start with a phase model, add trace only when a measured mismatch demands it.
 - It is internal and not a public tool; use it as a design argument, not a dependency.
-- Its system-level focus is broader than one MP, but the fidelity discipline is directly applicable.
+- Its system-level focus is broader than one SM, but the fidelity discipline is directly applicable.
 
 Source: https://d1qx31qr3h6wln.cloudfront.net/publications/HPCA_2021_NVArchSim.pdf
 
@@ -166,28 +168,15 @@ Source: https://d1qx31qr3h6wln.cloudfront.net/publications/HPCA_2021_NVArchSim.p
 **For SIMT-Sim.**
 - A modern blueprint for frontend extraction and multithreaded simulation.
 - Shows what SIMT-Sim deliberately omits in version 1: tensor cores, asynchronous copy, fine-grained synchronization, distributed shared memory.
-- Use it as a roadmap if the project grows beyond SIMT reduction-style kernels.
-- Overkill for one MP and one block; its value here is architectural, not as a dependency.
+- Use it as a roadmap if the project grows beyond simple SIMT kernels.
+- Overkill for one SM and one block; its value here is architectural, not as a dependency.
 
 Source: https://arxiv.org/abs/2609.15311
 
 ## What is not in this folder
 
-- **No public MUSA microarchitecture simulator or MUSA simulation paper was found.** The closest material is Moore Threads' MUSA programming guide and hardware architecture documentation.
 - **The Multi2Sim Kepler paper PDF is paywalled.** The ISPASS 2017 slide deck is included as `2017_Gong.pdf`; it contains the architectural and evaluation details needed for SIMT-Sim.
-- **No AMD-specific simulator paper is included.** If the AMD/HIP branch becomes active, the next paper to add is NaviSim (PACT 2022), which models AMD RDNA GPUs cycle-by-cycle.
-- **No tensor-core or TMA modeling papers are included.** They are outside the one-MP SIMT reduction scope; FlashGPU-sim is the pointer to that literature.
-
-## MUSA vendor docs:
-
-- MTT S80 specifications: https://en.mthreads.com/product/S80
-- MUSA hardware architecture (MP_10/MP_21): https://docs.mthreads.com/musa-sdk/version-4.3.x/programming_guide/Chapter02
-- MUSA thread hierarchy and warp size: https://docs.mthreads.com/musa-sdk/version-5.2.0/programming_guide/programming_model/thread_hierarchy
-- MUSA memory hierarchy: https://docs.mthreads.com/musa-sdk/version-5.2.0/programming_guide/programming_model/memory_hierarchy
-- MUSA execution model: https://docs.mthreads.com/musa-sdk/version-5.2.0/programming_guide/programming_model/execution_model
-- MUSA mcc compiler: https://docs.mthreads.com/musa-sdk/version-5.2.0/toolkits/mcc_compiler
-- MUSA performance optimization (S80 28 KB shared memory): https://docs.mthreads.com/musa-sdk/musa-sdk-doc-online/history_version/rc4.3/programming_guide/Chapter09
-- MUSA warp functions: https://docs.mthreads.com/musa-sdk/version-5.2.0/programming_guide/musa_cpp_syntax/warp_functions
+- **No tensor-core or TMA modeling papers are included.** They are outside the one-SM SIMT scope; FlashGPU-sim is the pointer to that literature.
 
 ## File naming and provenance
 

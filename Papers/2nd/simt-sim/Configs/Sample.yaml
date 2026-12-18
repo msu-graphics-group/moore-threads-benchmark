@@ -1,0 +1,68 @@
+# Prepared by `Hermes/DeepSeek-v4.1-Flash`
+# Sample machine profile for SIMT-Sim version 1.
+# This is a synthetic teaching/development device, not NVIDIA hardware.
+# The numbers are illustrative and must not be treated as calibrated.
+
+schema_version: 1
+name: sample_simt_v1
+clock_hz: 1500000000            # 1.5 GHz
+
+compute_unit:
+  warp_size: 32                 # NVIDIA-like 32-thread warps
+  schedulers: 4
+  issue_width: 1                # one warp instruction per scheduler per cycle
+  max_warps_per_cu: 64
+  max_threads_per_block: 1024
+  registers_per_cu: 65536
+
+shared_memory:
+  size_bytes: 49152             # 48 KiB
+  banks: 32
+  bank_width_bytes: 4
+  latency_cycles: 25
+
+caches:
+  - name: L1
+    size_bytes: 131072          # 128 KiB
+    line_bytes: 128
+    associativity: 4
+    latency_cycles: 30
+  - name: L2
+    size_bytes: 4194304         # 4 MiB
+    line_bytes: 128
+    associativity: 16
+    latency_cycles: 120
+  - name: CONST
+    size_bytes: 8192            # 8 KiB
+    line_bytes: 64
+    associativity: 2
+    latency_cycles: 20
+
+cache_paths:
+  global:
+    default: [L1, L2]           # plain ld.global
+    ca: [L1, L2]
+    cg: [L2]
+    cs: [L2]
+    nc: [L1, L2]                # __ldg / ld.global.nc on this model
+  local: [L1, L2]
+  shared: [SHARED]
+  constant: [CONST]
+
+memory:
+  global_latency_cycles: 400
+  bandwidth_gbps: 500.0
+  transaction_bytes: 32
+  max_outstanding_per_warp: 8
+  max_outstanding_per_cu: 64
+
+ops:
+  FP32_FMA: {latency_cycles: 4, initiation_cycles: 1}
+  FP32_ADD: {latency_cycles: 4, initiation_cycles: 1}
+  INT_ADD:  {latency_cycles: 4, initiation_cycles: 1}
+  INT_MUL:  {latency_cycles: 6, initiation_cycles: 2}
+  SFU:      {latency_cycles: 20, initiation_cycles: 4}
+  DP_FMA:   {latency_cycles: 8, initiation_cycles: 8}
+  SHFL:     {latency_cycles: 8, initiation_cycles: 1}
+  BAR:      {latency_cycles: 10}
+  BRANCH:   {latency_cycles: 2, initiation_cycles: 1}
