@@ -8,7 +8,7 @@
 ### Included Benchmarks
 Currently, the repository contains the following test suites:
 
-* **Core** *(MUSA, CUDA, HIP)*: A set of microbenchmarks inspired by [SHOC](https://github.com/vetter/shoc). It runs synthetic kernels to measure achievable peak `FLOPS` and bandwidth (`B/s`). Since the original [SHOC](https://github.com/vetter/shoc) project is obsolete, we have prepared a new framework for these tests.
+* **Core** *(MUSA, CUDA, HIP)*: A set of microbenchmarks inspired by [SHOC](https://github.com/vetter/shoc). It runs synthetic kernels to measure achievable peak `FLOPS` and bandwidth (`B/s`), as well as the latency of single operations in clock cycles. Since the original [SHOC](https://github.com/vetter/shoc) project is obsolete, we have prepared a new framework for these tests.
 
 * **[KernelSlicer](https://github.com/Ray-Tracing-Systems/kernel_slicer)** *(Vulkan, HIP, CUDA, MUSA)*: A source-to-source compiler for generating GPGPU code from annotated C++20 classes. It features built-in benchmarking tools that we use to estimate performance across different computing patterns.
 
